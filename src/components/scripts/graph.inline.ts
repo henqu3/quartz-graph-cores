@@ -294,10 +294,24 @@ import { cssColorToRgb } from "./cssColor";
       // Labels fade in when zoomed in (and show for the hovered node).
       var zoomLabelOpacity = 0;
 
+      // cor por tema: a pasta numerada da nota (01-..06-), as mesmas cores do grafo do Obsidian
+      var themeColors = {
+        "01": 0x3b82f6,
+        "02": 0x22c55e,
+        "03": 0xf59e0b,
+        "04": 0x8b5cf6,
+        "05": 0xef4444,
+        "06": 0x6b7280,
+      };
       function nodeColor(d) {
         var isCurrent = d.id === slug;
+        var theme = themeColors[d.id.slice(0, 2)];
         if (isCurrent) {
           return focusedFill;
+        } else if (d.id === "index") {
+          return { color: 0x111827, alpha: 1 };
+        } else if (theme !== undefined) {
+          return { color: theme, alpha: 1 };
         } else if (d.id.startsWith("tags/")) {
           return tagStroke;
         } else if (visited.has(d.id)) {
