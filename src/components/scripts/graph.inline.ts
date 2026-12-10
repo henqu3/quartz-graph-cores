@@ -275,6 +275,26 @@ import { cssColorToRgb } from "./cssColor";
         .force("link", d3.forceLink(graphLinks).distance(linkDistance))
         .force("collide", d3.forceCollide().radius(nodeRadius).iterations(3));
 
+      // grafo inteiro: cada tema puxado para o seu ponto num circulo, ligacoes entre temas fracas
+      if (depth < 0) {
+        var themeOf = function (d) {
+          return /^0[1-6]-/.test(d.id) ? d.id.slice(0, 2) : null; // themeColors ainda nao existe aqui
+        };
+        var anchorR = linkDistance * 2.2;
+        var anchor = function (d, axis) {
+          var t = themeOf(d);
+          if (t === null) return 0;
+          var a = ((Number(t) - 1) / 6) * 2 * Math.PI - Math.PI / 2;
+          return anchorR * (axis === "x" ? Math.cos(a) : Math.sin(a));
+        };
+        simulation
+          .force("themeX", d3.forceX(function (d) { return anchor(d, "x"); }).strength(0.25))
+          .force("themeY", d3.forceY(function (d) { return anchor(d, "y"); }).strength(0.25));
+        simulation.force("link").strength(function (l) {
+          return themeOf(l.source) === themeOf(l.target) ? 0.7 : 0.03;
+        });
+      }
+
       if (enableRadial) {
         var radius = (Math.min(width, height) / 2) * 0.8;
         simulation.force("radial", d3.forceRadial(radius).strength(0.2));
