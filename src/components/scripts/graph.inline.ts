@@ -190,6 +190,15 @@ import { cssColorToRgb } from "./cssColor";
 
       var nodes = [];
       var nodeMap = new Map();
+      var isFolder = function (id) {
+        return id.endsWith("/") || id.endsWith("/index");
+      };
+      graphData.nodes = graphData.nodes.filter(function (n) {
+        return !isFolder(n.id);
+      });
+      graphData.links = graphData.links.filter(function (l) {
+        return !isFolder(l.source) && !isFolder(l.target);
+      });
       graphData.nodes.forEach(function (n) {
         var node = {
           id: n.id,
@@ -210,7 +219,7 @@ import { cssColorToRgb } from "./cssColor";
 
       var degree = graphData.degree;
       function nodeRadius(d) {
-        return 2 + Math.sqrt(degree.get(d.id) || 0);
+        return 1.3 * (3 + Math.sqrt(degree.get(d.id) || 0));
       }
 
       var styles = getComputedStyle(document.documentElement);
@@ -395,6 +404,16 @@ import { cssColorToRgb } from "./cssColor";
           if (active) anyActive = true;
           g.moveTo(l.source.x + cx, l.source.y + cy);
           g.lineTo(l.target.x + cx, l.target.y + cy);
+          var dx = l.target.x - l.source.x;
+          var dy = l.target.y - l.source.y;
+          var len = Math.hypot(dx, dy) || 1;
+          var ux = dx / len;
+          var uy = dy / len;
+          var tipX = l.target.x + cx - ux * (nodeRadius(l.target) + 1);
+          var tipY = l.target.y + cy - uy * (nodeRadius(l.target) + 1);
+          g.moveTo(tipX - ux * 5 - uy * 3, tipY - uy * 5 + ux * 3);
+          g.lineTo(tipX, tipY);
+          g.lineTo(tipX - ux * 5 + uy * 3, tipY - uy * 5 - ux * 3);
         }
         var dim = hoveredNodeId !== null ? 0.2 : 1;
         if (graphLinks.length > 0) {
@@ -433,7 +452,7 @@ import { cssColorToRgb } from "./cssColor";
             hoveredNodeId !== null && focusOnHover && !hoveredNeighbours.has(d.id) ? 0.2 : 1;
 
           var isHovered = d.id === hoveredNodeId;
-          var labelAlpha = isHovered ? 1 : zoomLabelOpacity;
+          var labelAlpha = 1;
           var onScreen = x >= minX - 50 && x <= maxX + 50 && y >= minY - 20 && y <= maxY + 20;
           if (labelAlpha > 0 && onScreen) {
             var label = ensureLabel(n);
