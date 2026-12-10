@@ -191,7 +191,7 @@ import { cssColorToRgb } from "./cssColor";
       var nodes = [];
       var nodeMap = new Map();
       var isFolder = function (id) {
-        return id.endsWith("/") || id.endsWith("/index") || id.startsWith("tags/");
+        return id !== "/" && (id.endsWith("/") || id.endsWith("/index") || id.startsWith("tags/")); // "/" e a pagina inicial
       };
       graphData.nodes = graphData.nodes.filter(function (n) {
         return !isFolder(n.id);
@@ -337,7 +337,7 @@ import { cssColorToRgb } from "./cssColor";
         var theme = themeColors[d.id.slice(0, 2)];
         if (isCurrent) {
           return focusedFill;
-        } else if (d.id === "index") {
+        } else if (d.id === "/" || d.id === "index") {
           return { color: 0x111827, alpha: 1 };
         } else if (theme !== undefined) {
           return { color: theme, alpha: 1 };
