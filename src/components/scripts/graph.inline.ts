@@ -191,7 +191,7 @@ import { cssColorToRgb } from "./cssColor";
       var nodes = [];
       var nodeMap = new Map();
       var isFolder = function (id) {
-        return id.endsWith("/") || id.endsWith("/index");
+        return id.endsWith("/") || id.endsWith("/index") || id.startsWith("tags/");
       };
       graphData.nodes = graphData.nodes.filter(function (n) {
         return !isFolder(n.id);
